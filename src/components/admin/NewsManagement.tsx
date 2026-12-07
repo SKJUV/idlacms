@@ -4,7 +4,7 @@ import {
   FileText, Link as LinkIcon, Check, Calendar
 } from 'lucide-react';
 import { NewsArticle, CustomForm, User } from '../../types';
-import { databases, storage, APPWRITE_CONFIG, isAppwriteDbConfigured, isAppwriteStorageConfigured, ID, Permission, Role } from '../../lib/appwrite';
+import { databases, storage, APPWRITE_CONFIG, isAppwriteDbConfigured, isAppwriteStorageConfigured, ID, Permission, Query, Role } from '../../lib/appwrite';
 
 interface NewsManagementProps {
   news: NewsArticle[];
@@ -26,7 +26,11 @@ export default function NewsManagement({
     const fetchForms = async () => {
       if (isAppwriteDbConfigured() && APPWRITE_CONFIG.collections.customForms) {
         try {
-          const res = await databases.listDocuments(APPWRITE_CONFIG.databaseId, APPWRITE_CONFIG.collections.customForms);
+          const res = await databases.listDocuments(
+            APPWRITE_CONFIG.databaseId,
+            APPWRITE_CONFIG.collections.customForms,
+            [Query.limit(5000)]
+          );
           const forms: CustomForm[] = res.documents.map(d => ({
             id: d.$id,
             title: d.title,

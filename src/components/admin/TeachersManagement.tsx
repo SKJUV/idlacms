@@ -111,7 +111,7 @@ export default function TeachersManagement({ programs, logActivity }: TeachersMa
         const res = await databases.listDocuments(
           APPWRITE_CONFIG.databaseId,
           cmsUsersColl,
-          [Query.equal('role', 'teacher')]
+          [Query.equal('role', 'teacher'), Query.limit(5000)]
         );
         cloudDocs = res.documents.map((doc: any) => {
           let assigned = doc.assignedPrograms;

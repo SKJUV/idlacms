@@ -115,7 +115,7 @@ export default function PreRegistrations({
             const userRes = await databases.listDocuments(
               APPWRITE_CONFIG.databaseId,
               APPWRITE_CONFIG.collections.cmsUsers,
-              [Query.equal('email', target.email)]
+              [Query.equal('email', target.email), Query.limit(5000)]
             );
             if (userRes.documents.length > 0) {
               await databases.updateDocument(
@@ -215,7 +215,10 @@ export default function PreRegistrations({
     // Charger documents depuis candidate_documents
     if (isAppwriteDbConfigured() && APPWRITE_CONFIG.collections.candidateDocuments) {
       setDocsLoading(true);
-      databases.listDocuments(APPWRITE_CONFIG.databaseId, APPWRITE_CONFIG.collections.candidateDocuments, [Query.equal('applicationId', selected.id)])
+      databases.listDocuments(APPWRITE_CONFIG.databaseId, APPWRITE_CONFIG.collections.candidateDocuments, [
+        Query.equal('applicationId', selected.id),
+        Query.limit(5000),
+      ])
         .then((res) => setAppwriteDocs(res.documents))
         .catch(() => setAppwriteDocs([]))
         .finally(() => setDocsLoading(false));
@@ -232,7 +235,7 @@ export default function PreRegistrations({
       setChatMessages([]); return;
     }
     databases.listDocuments(APPWRITE_CONFIG.databaseId, APPWRITE_CONFIG.collections.messages, [
-      Query.equal('applicationId', selectedAppIdForChat), Query.orderAsc('createdAt'),
+      Query.equal('applicationId', selectedAppIdForChat), Query.orderAsc('createdAt'), Query.limit(5000),
     ]).then((res) => {
       if (res.documents.length > 0) {
         setChatMessages(res.documents.map((d: any) => ({

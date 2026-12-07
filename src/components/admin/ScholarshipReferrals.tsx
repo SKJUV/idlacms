@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Gift, Users, Search, Eye, ArrowLeft, Mail } from 'lucide-react';
 import { CustomFormResponse, ReferralCode } from '../../types';
-import { databases, APPWRITE_CONFIG, isAppwriteDbConfigured } from '../../lib/appwrite';
+import { databases, APPWRITE_CONFIG, isAppwriteDbConfigured, Query } from '../../lib/appwrite';
 import { loadAllReferralCodes } from '../../lib/referral';
 import { isCcnaFormResponse, isTrackedReferralFormResponse } from '../../lib/referralPrograms';
 
@@ -26,7 +26,8 @@ export default function ScholarshipReferrals() {
         try {
           const res = await databases.listDocuments(
             APPWRITE_CONFIG.databaseId,
-            APPWRITE_CONFIG.collections.formResponses
+            APPWRITE_CONFIG.collections.formResponses,
+            [Query.limit(5000)]
           );
           list = res.documents.map((d: any) => ({
             id: d.$id,

@@ -4,7 +4,7 @@ import {
   Sparkles, FileSpreadsheet, Layers, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { CustomForm, CustomFormField, CustomFormResponse } from '../../types';
-import { databases, APPWRITE_CONFIG, isAppwriteDbConfigured, ID, Permission, Role } from '../../lib/appwrite';
+import { databases, APPWRITE_CONFIG, isAppwriteDbConfigured, ID, Permission, Query, Role } from '../../lib/appwrite';
 import FormBuilderOptionTags from './FormBuilderOptionTags';
 
 interface FormsManagementProps {
@@ -21,7 +21,11 @@ export default function FormsManagement({ logActivity }: FormsManagementProps) {
     const fetchForms = async () => {
       if (isAppwriteDbConfigured() && APPWRITE_CONFIG.collections.customForms) {
         try {
-          const res = await databases.listDocuments(APPWRITE_CONFIG.databaseId, APPWRITE_CONFIG.collections.customForms);
+          const res = await databases.listDocuments(
+            APPWRITE_CONFIG.databaseId,
+            APPWRITE_CONFIG.collections.customForms,
+            [Query.limit(5000)]
+          );
           const forms: CustomForm[] = res.documents.map(d => ({
             id: d.$id,
             title: d.title,
@@ -44,18 +48,35 @@ export default function FormsManagement({ logActivity }: FormsManagementProps) {
     const fetchResponses = async () => {
       if (isAppwriteDbConfigured() && APPWRITE_CONFIG.collections.formResponses) {
         try {
-          const res = await databases.listDocuments(APPWRITE_CONFIG.databaseId, APPWRITE_CONFIG.collections.formResponses);
-          const responses: CustomFormResponse[] = res.documents.map(d => ({
-            id: d.$id,
-            formId: d.formId,
-            formTitle: d.formTitle,
-            newsId: d.newsId,
-            newsTitle: d.newsTitle,
-            respondentName: d.respondentName,
-            respondentEmail: d.respondentEmail,
-            submittedAt: d.submittedAt,
-            data: JSON.parse(d.data || '{}')
-          }));
+          const pageSize = 5000;
+          const responses: CustomFormResponse[] = [];
+          let cursor: string | undefined;
+
+          while (true) {
+            const queries = [Query.limit(pageSize)];
+            if (cursor) queries.push(Query.cursorAfter(cursor));
+
+            const res = await databases.listDocuments(
+              APPWRITE_CONFIG.databaseId,
+              APPWRITE_CONFIG.collections.formResponses,
+              queries
+            );
+            responses.push(...res.documents.map(d => ({
+              id: d.$id,
+              formId: d.formId,
+              formTitle: d.formTitle,
+              newsId: d.newsId,
+              newsTitle: d.newsTitle,
+              respondentName: d.respondentName,
+              respondentEmail: d.respondentEmail,
+              submittedAt: d.submittedAt,
+              data: JSON.parse(d.data || '{}')
+            })));
+
+            if (res.documents.length < pageSize) break;
+            cursor = res.documents[res.documents.length - 1].$id;
+          }
+
           setFormResponses(responses);
         } catch (e) {
           console.error("Erreur récupération réponses Appwrite:", e);

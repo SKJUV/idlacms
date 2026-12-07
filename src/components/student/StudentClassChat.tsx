@@ -39,7 +39,7 @@ export default function StudentClassChat({
           const res = await databases.listDocuments(
             APPWRITE_CONFIG.databaseId,
             APPWRITE_CONFIG.collections.messages,
-            [Query.equal('applicationId', channelId), Query.orderAsc('$createdAt'), Query.limit(100)]
+            [Query.equal('applicationId', channelId), Query.orderAsc('$createdAt'), Query.limit(5000)]
           );
 
           if (isMounted && res.documents.length > 0) {

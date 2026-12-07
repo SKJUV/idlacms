@@ -92,7 +92,7 @@ export default function Marketing({
 
     if (isAppwriteDbConfigured()) {
       if (APPWRITE_CONFIG.collections.cmsUsers) {
-        databases.listDocuments(APPWRITE_CONFIG.databaseId, APPWRITE_CONFIG.collections.cmsUsers, [Query.limit(100)])
+        databases.listDocuments(APPWRITE_CONFIG.databaseId, APPWRITE_CONFIG.collections.cmsUsers, [Query.limit(5000)])
           .then(res => {
             res.documents.forEach((doc: any) => {
               if (doc.email && doc.name && !map.has(doc.email.toLowerCase())) {
@@ -107,7 +107,7 @@ export default function Marketing({
           }).catch(() => {});
       }
       if (APPWRITE_CONFIG.collections.applications) {
-        databases.listDocuments(APPWRITE_CONFIG.databaseId, APPWRITE_CONFIG.collections.applications, [Query.limit(100)])
+        databases.listDocuments(APPWRITE_CONFIG.databaseId, APPWRITE_CONFIG.collections.applications, [Query.limit(5000)])
           .then(res => {
             res.documents.forEach((doc: any) => {
               if (doc.email && doc.name && !map.has(doc.email.toLowerCase())) {
