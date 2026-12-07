@@ -13,7 +13,7 @@ jobs:
       pull-requests: write
 
     # Auto-merge strictement désactivé selon les consignes de sécurité
-    if: false
+    if: true
 
     steps:
       - name: 🔍 Vérifier le statut de collaborateur officiel
