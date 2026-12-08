@@ -410,7 +410,7 @@ export default function StudentPortal({
             const teachersRes = await databases.listDocuments(
               APPWRITE_CONFIG.databaseId,
               APPWRITE_CONFIG.collections.cmsUsers,
-              [Query.equal('role', 'teacher')]
+              [Query.equal('role', 'teacher'), Query.limit(5000)]
             );
             
             const schedules: any[] = [];
@@ -495,7 +495,7 @@ export default function StudentPortal({
           const docsRes = await databases.listDocuments(
             APPWRITE_CONFIG.databaseId,
             APPWRITE_CONFIG.collections.candidateDocuments,
-            [Query.equal('applicationId', selectedAppId)]
+            [Query.equal('applicationId', selectedAppId), Query.limit(5000)]
           );
           setCandidateDocs(docsRes.documents.map((d: any) => ({
             id: d.$id,
@@ -512,7 +512,7 @@ export default function StudentPortal({
           const msgRes = await databases.listDocuments(
             APPWRITE_CONFIG.databaseId,
             APPWRITE_CONFIG.collections.messages,
-            [Query.equal('applicationId', selectedAppId), Query.orderAsc('createdAt')]
+            [Query.equal('applicationId', selectedAppId), Query.orderAsc('createdAt'), Query.limit(5000)]
           );
           if (msgRes.documents.length > 0) {
             setChatHistory(msgRes.documents.map((m: any) => ({
@@ -605,7 +605,7 @@ export default function StudentPortal({
           const msgRes = await databases.listDocuments(
             APPWRITE_CONFIG.databaseId,
             APPWRITE_CONFIG.collections.messages,
-            [Query.equal('applicationId', channelId), Query.orderAsc('createdAt')]
+            [Query.equal('applicationId', channelId), Query.orderAsc('createdAt'), Query.limit(5000)]
           );
           const appwriteMsgs = msgRes.documents.map((m: any) => {
             let parsedText = m.text;

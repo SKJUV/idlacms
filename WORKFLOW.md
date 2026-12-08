@@ -89,7 +89,7 @@ Le projet dispose d'un **système de validation automatisé sécurisé** via Git
    - Vérifie la compilation TypeScript (`tsc --noEmit`), exécute la suite de tests automatisés (Vitest + `happy-dom`) et valide le Build Vite.
 2. **`auto-merge.yml` (Fusion Automatique Sécurisée)** :
    - **Réservé uniquement aux Collaborateurs Officiels du Dépôt** (`OWNER`, `MEMBER`, `COLLABORATOR`).
-   - Vérifie le statut de collaborateur officiel avant d'autoriser la fusion automatique (`gh pr merge --auto --squash`).
+   - Vérifie le statut de collaborateur officiel avant d'autoriser la fusion automatique (`gh pr merge --auto --squash`). 
    - Les contributeurs externes ne bénéficient pas de l'auto-merge et nécessitent une relecture manuelle préalable.
 
 ---
