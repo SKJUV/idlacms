@@ -19,10 +19,13 @@ const TeacherPortal = lazy(() => import('./components/TeacherPortal'));
 const PasswordReset = lazy(() => import('./components/PasswordReset'));
 const FormPage = lazy(() => import('./components/FormPage'));
 const AmbassadorForm = lazy(() => import('./components/AmbassadorForm'));
+const FlexPayPublic = lazy(() => import('./components/FlexPayPublic'));
 
 export type ActiveTab =
   | 'home'
   | 'bourse'
+  | 'flexpay'
+  | 'flexpay-register'
   | 'programmes'
   | 'actualites'
   | 'temoignages'
@@ -38,6 +41,7 @@ export type ActiveTab =
   | 'student-catalog'
   | 'student-profile'
   | 'student-settings'
+  | 'student-flexpay'
   | 'password-reset'
   | 'admin-login'
   | 'admin-dashboard'
@@ -56,6 +60,7 @@ export type ActiveTab =
   | 'admin-email-automation'
   | 'admin-settings'
   | 'admin-profile'
+  | 'admin-flexpay'
   | 'teacher-dashboard'
   | 'teacher-schedule'
   | 'teacher-students'
@@ -63,14 +68,15 @@ export type ActiveTab =
 
 export type Role = 'guest' | 'student' | 'admin' | 'teacher';
 
-const PUBLIC_TABS: ActiveTab[] = ['home', 'bourse', 'programmes', 'actualites', 'temoignages'];
+const PUBLIC_CONTENT_TABS: ActiveTab[] = ['home', 'bourse', 'programmes', 'actualites', 'temoignages'];
+const PUBLIC_TABS: ActiveTab[] = [...PUBLIC_CONTENT_TABS, 'flexpay'];
 const STUDENT_TABS: ActiveTab[] = [
   'student-login', 'student-dashboard', 'student-schedule', 'student-chat', 'student-programs', 'student-catalog',
-  'student-profile', 'student-settings',
+  'student-profile', 'student-settings', 'student-flexpay',
 ];
 const ADMIN_TABS: ActiveTab[] = [
   'admin-login', 'admin-dashboard', 'admin-users', 'admin-teachers', 'admin-add-user', 'admin-programmes',
-  'admin-academic', 'admin-testimonials', 'admin-news', 'admin-preregistrations', 'admin-forms', 'admin-scholarship-referrals', 'admin-donations',
+  'admin-academic', 'admin-testimonials', 'admin-news', 'admin-preregistrations', 'admin-forms', 'admin-scholarship-referrals', 'admin-flexpay', 'admin-donations',
   'admin-marketing', 'admin-email-automation', 'admin-settings', 'admin-profile',
 ];
 const TEACHER_TABS: ActiveTab[] = [
@@ -79,6 +85,8 @@ const TEACHER_TABS: ActiveTab[] = [
 const TAB_TO_PATH: Record<ActiveTab, string> = {
   home: '/',
   bourse: '/bourse',
+  flexpay: '/flexpay',
+  'flexpay-register': '/flexpay/inscription',
   programmes: '/programmes',
   actualites: '/actualites',
   temoignages: '/temoignages',
@@ -94,6 +102,7 @@ const TAB_TO_PATH: Record<ActiveTab, string> = {
   'student-catalog': '/etudiant/catalogue',
   'student-profile': '/etudiant/profil',
   'student-settings': '/etudiant/parametres',
+  'student-flexpay': '/etudiant/flexpay',
   'password-reset': '/reinitialisation',
   'admin-login': '/admin',
   'admin-dashboard': '/admin/tableau-de-bord',
@@ -112,6 +121,7 @@ const TAB_TO_PATH: Record<ActiveTab, string> = {
   'admin-email-automation': '/admin/relances',
   'admin-settings': '/admin/parametres',
   'admin-profile': '/admin/profil',
+  'admin-flexpay': '/admin/flexpay',
   'teacher-dashboard': '/enseignant/tableau-de-bord',
   'teacher-schedule': '/enseignant/emploi-du-temps',
   'teacher-students': '/enseignant/etudiants',
@@ -908,7 +918,7 @@ export default function App() {
           </div>
         }>
         {/* PUBLIC WEBPAGE PORTAL */}
-        {PUBLIC_TABS.includes(activeTab) && (
+        {PUBLIC_CONTENT_TABS.includes(activeTab) && (
           <PublicPortal
             activeTab={activeTab as any}
             setActiveTab={setActiveTab}
@@ -918,6 +928,14 @@ export default function App() {
             testimonials={testimonials}
             onSubmitTestimonial={handleSubmitTestimonial}
             onSubmitDonation={handleSubmitDonation}
+          />
+        )}
+
+        {(activeTab === 'flexpay' || activeTab === 'flexpay-register') && (
+          <FlexPayPublic
+            mode={activeTab === 'flexpay-register' ? 'register' : 'details'}
+            programs={programs}
+            setActiveTab={setActiveTab}
           />
         )}
 

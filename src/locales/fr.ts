@@ -2,6 +2,7 @@ export const fr = {
   // Navigation & Header
   nav_home: "Accueil",
   nav_scholarships: "Bourses",
+  nav_flexpay: "FLEX-PAY",
   nav_programs: "Filières & Cursus",
   nav_news: "Actualités & Concours",
   nav_testimonials: "Réussites & Alumni",
@@ -12,6 +13,20 @@ export const fr = {
   nav_apply: "S'inscrire",
   nav_login: "Connexion",
   nav_logout: "Déconnexion",
+  flexpay_home_tag: "IDLA FLEX-PAY",
+  flexpay_home_title: "Votre projet d’études mérite une solution adaptée.",
+  flexpay_home_description: "Bénéficiez d’un accompagnement administratif et financier, et explorez des modalités de paiement progressif adaptées à votre situation.",
+  flexpay_home_apply: "S’inscrire",
+  flexpay_home_learn: "En savoir plus",
+  flexpay_home_notice: "Les services sont soumis aux critères d’éligibilité et à la validation IDLA. Aucune admission ou aide financière n’est automatique.",
+  flexpay_home_continuity: "Continuité des études",
+  flexpay_home_continuity_text: "Préparer un parcours académique adapté.",
+  flexpay_home_funding: "Recherche de financement",
+  flexpay_home_funding_text: "Explorer les aides et opportunités disponibles.",
+  flexpay_home_payment: "Paiement échelonné",
+  flexpay_home_payment_text: "Étudier un échéancier après validation.",
+  flexpay_home_tracking: "Suivi transparent",
+  flexpay_home_tracking_text: "Consulter son dossier et ses versements.",
 
   // Common UI
   common_required: "Obligatoire",

@@ -25,6 +25,7 @@ import { loadAllReferralCodes } from '../lib/referral';
 import { ReferralCode } from '../types';
 import StudentScheduleView from './student/StudentScheduleView';
 import StudentReferralView from './student/StudentReferralView';
+import StudentFlexPay from './student/StudentFlexPay';
 
 // ─── Constantes ────────────────────────────────────────────────────────────────
 
@@ -1839,6 +1840,10 @@ export default function StudentPortal({
     setSelectedClassLevel(studentLevel);
     setSelectedClassChat(progTitle);
   };
+
+  if (activeTab === 'student-flexpay') {
+    return <StudentFlexPay setActiveTab={setActiveTab} />;
+  }
 
   if (activeTab === 'student-dashboard') {
     return (

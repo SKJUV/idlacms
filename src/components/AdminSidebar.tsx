@@ -21,6 +21,7 @@ import {
   MessageSquareIcon,
   FileTextIcon,
 } from './Icons';
+import { WalletCards } from 'lucide-react';
 
 interface AdminSidebarProps {
   role: Role;
@@ -50,6 +51,7 @@ export default function AdminSidebar({ role, activeTab, setActiveTab, onLogout, 
     { label: 'Catalogue', icon: SearchIcon, target: 'student-catalog', activeOn: ['student-catalog'] },
     { label: 'Profil', icon: UserIcon, target: 'student-profile', activeOn: ['student-profile'] },
     { label: 'Paramètres', icon: SettingsIcon, target: 'student-settings', activeOn: ['student-settings'] },
+    { label: 'FLEX-PAY', icon: WalletCards, target: 'student-flexpay', activeOn: ['student-flexpay'] },
   ];
 
   const adminLinks: NavLink[] = [
@@ -63,6 +65,7 @@ export default function AdminSidebar({ role, activeTab, setActiveTab, onLogout, 
     { label: 'Actualités', icon: NewspaperIcon, target: 'admin-news', activeOn: ['admin-news'] },
     { label: 'Formulaires', icon: FileTextIcon, target: 'admin-forms', activeOn: ['admin-forms'] },
     { label: 'Bourse & Parrainage', icon: AwardIcon, target: 'admin-scholarship-referrals', activeOn: ['admin-scholarship-referrals'] },
+    { label: 'FLEX-PAY', icon: WalletCards, target: 'admin-flexpay', activeOn: ['admin-flexpay'] },
     { label: 'Soutien & Dons', icon: HeartHandshakeIcon, target: 'admin-donations', activeOn: ['admin-donations'] },
     { label: 'Relances E-mails', icon: MessageSquareIcon, target: 'admin-email-automation', activeOn: ['admin-email-automation'] },
     { label: 'Marketing', icon: MegaphoneIcon, target: 'admin-marketing', activeOn: ['admin-marketing'] },

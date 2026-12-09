@@ -26,12 +26,13 @@ import EmailAutomationSection from './admin/EmailAutomationSection';
 import FormsManagement from './admin/FormsManagement';
 import ScholarshipReferrals from './admin/ScholarshipReferrals';
 import AcademicStructure from './admin/AcademicStructure';
+import FlexPayManagement from './admin/FlexPayManagement';
 
 type AdminTab =
   | 'admin-login' | 'admin-dashboard' | 'admin-users' | 'admin-add-user' | 'admin-programmes'
   | 'admin-academic'
   | 'admin-testimonials' | 'admin-news' | 'admin-preregistrations' | 'admin-forms' | 'admin-scholarship-referrals' | 'admin-donations' | 'admin-marketing'
-  | 'admin-settings' | 'admin-teachers' | 'admin-profile' | 'admin-email-automation';
+  | 'admin-settings' | 'admin-teachers' | 'admin-profile' | 'admin-email-automation' | 'admin-flexpay';
 
 interface AdminPortalProps {
   activeTab: AdminTab;
@@ -678,6 +679,8 @@ export default function AdminPortal({
       {view === 'admin-scholarship-referrals' && (
         <ScholarshipReferrals />
       )}
+
+      {view === 'admin-flexpay' && <FlexPayManagement />}
 
       {view === 'admin-donations' && (
         <Donations
