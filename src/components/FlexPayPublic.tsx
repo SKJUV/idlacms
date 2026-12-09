@@ -92,6 +92,8 @@ export default function FlexPayPublic({ mode, programs, setActiveTab }: FlexPayP
     address: 'Full address',
     country: 'Country of residence',
     program: 'Program of interest',
+    programFee: 'Program tuition shown in the IDLA catalog',
+    programFeeUnavailable: 'No fee is listed. IDLA will confirm the amount during review.',
     chooseProgram: 'Select a program',
     noPrograms: 'No programs are currently available',
     noProgramsHelp: 'Program choices will appear here when the IDLA catalog is available. Please try again later.',
@@ -145,6 +147,8 @@ export default function FlexPayPublic({ mode, programs, setActiveTab }: FlexPayP
     address: 'Adresse complète',
     country: 'Pays de résidence',
     program: 'Programme souhaité',
+    programFee: 'Frais de scolarité affichés dans le catalogue IDLA',
+    programFeeUnavailable: 'Aucun tarif indiqué. IDLA confirmera le montant lors de l’examen.',
     chooseProgram: 'Sélectionner un programme',
     noPrograms: 'Aucun programme n’est disponible pour le moment',
     noProgramsHelp: 'Les choix apparaîtront ici dès que le catalogue IDLA sera disponible. Veuillez réessayer plus tard.',
@@ -194,6 +198,7 @@ export default function FlexPayPublic({ mode, programs, setActiveTab }: FlexPayP
   const [error, setError] = useState('');
   const [emailWarning, setEmailWarning] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const selectedProgramForDisplay = programs.find((program) => program.id === form.programId);
 
   const updateField = (field: keyof typeof form, value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
@@ -316,6 +321,12 @@ export default function FlexPayPublic({ mode, programs, setActiveTab }: FlexPayP
                         <option value="">{programs.length ? copy.chooseProgram : copy.noPrograms}</option>
                         {programs.map((program) => <option key={program.id} value={program.id}>{program.title}</option>)}
                       </select>
+                      {form.programId && (
+                        <div role="status" className="mt-2 rounded-xl border border-cyan-200 bg-cyan-50 p-3 text-xs dark:border-cyan-900 dark:bg-cyan-950/40">
+                          <span className="block text-[10px] font-extrabold uppercase tracking-wide text-cyan-800 dark:text-cyan-200">{copy.programFee}</span>
+                          <span className="mt-1 block break-words font-semibold text-slate-800 dark:text-text-primary">{selectedProgramForDisplay?.price || copy.programFeeUnavailable}</span>
+                        </div>
+                      )}
                       {!programs.length && <span className="block text-[11px] font-medium text-amber-700 dark:text-amber-300">{copy.noProgramsHelp}</span>}
                     </label>
                     <label className="space-y-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">

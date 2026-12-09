@@ -125,7 +125,8 @@ export default async function handler(req: any, res: any) {
     'https://idlaacademy.online',
     'https://www.idlaacademy.online',
     'http://localhost:3000',
-    'http://localhost:5173'
+    'http://localhost:5173',
+    'http://127.0.0.1:3000'
   ];
   const origin = req.headers.origin;
   if (allowedOrigins.includes(origin) || (origin && origin.endsWith('.vercel.app'))) {

@@ -1,5 +1,5 @@
 import { account } from './appwrite';
-import { wrapInInstitutionalEmailTemplate } from './emailTemplates';
+import { BASE_URL, wrapInInstitutionalEmailTemplate } from './emailTemplates';
 
 export type FlexPayStatus = 'pending' | 'approved' | 'rejected';
 export type FlexPayPaymentStatus = 'pending' | 'confirmed' | 'rejected';
@@ -94,6 +94,26 @@ export function getFlexPayTuitionCoverage(programTuitionAmount?: number, fundedA
     uncoveredAmount: Math.max(0, tuitionAmount - coverageAmount),
     coveragePercent: tuitionAmount ? Math.round((coverageAmount / tuitionAmount) * 100) : 0,
   };
+}
+
+export function parseProgramTuitionAmount(price?: string): number | undefined {
+  if (!price) return undefined;
+
+  const toAmount = (value: string) => {
+    const amount = Number(value.replace(/\D/g, ''));
+    return Number.isSafeInteger(amount) && amount > 0 ? amount : undefined;
+  };
+  // Prefer an explicit program total, then an annual fee; ambiguous catalog prices stay for admin review.
+  const total = price.match(/\btotal\b[^0-9]*([\d][\d\s.,]*?)\s*(?:FCFA|CFA)\b/i);
+  if (total) return toAmount(total[1]);
+
+  if (/\b(?:USD|EUR|GBP|CAD)\b/i.test(price)) return undefined;
+
+  const annual = price.match(/([\d][\d\s.,]*?)\s*(?:FCFA|CFA)\s*\/\s*(?:an|année|year)\b/i);
+  if (annual) return toAmount(annual[1]);
+
+  const amounts = [...price.matchAll(/([\d][\d\s.,]*?)\s*(?:FCFA|CFA)\b/gi)];
+  return amounts.length === 1 ? toAmount(amounts[0][1]) : undefined;
 }
 
 async function request<T>(
@@ -191,12 +211,33 @@ export async function sendFlexPayDecisionEmail(
   application: FlexPayApplication,
   status: 'approved' | 'rejected',
 ) {
+  const { subject, html } = buildFlexPayDecisionEmail(application, status);
+  await sendEmail(application.email, subject, html);
+}
+
+export function buildFlexPayDecisionEmail(
+  application: FlexPayApplication,
+  status: 'approved' | 'rejected',
+) {
   const safeName = escapeEmailHtml(application.name);
   const isApproved = status === 'approved';
+  const tuitionCoverage = getFlexPayTuitionCoverage(application.programTuitionAmount, application.fundedAmount);
+  const formatMoney = (amount?: number) => amount == null ? 'Non précisé' : `${amount.toLocaleString('fr-FR')} FCFA`;
+  const formatDate = (date?: string) => {
+    if (!date) return 'Non précisée';
+    const parsedDate = new Date(`${date}T00:00:00`);
+    return Number.isNaN(parsedDate.getTime()) ? escapeEmailHtml(date) : parsedDate.toLocaleDateString('fr-FR');
+  };
+  const subject = isApproved
+    ? 'IDLA FLEX-PAY — Demande validée'
+    : 'IDLA FLEX-PAY — Réponse à votre demande';
   const paragraphs = isApproved
     ? [
-        'Après examen de votre dossier, IDLA a validé votre demande FLEX-PAY selon les modalités communiquées par notre équipe.',
-        'Vous pouvez consulter le montant pris en charge, le solde à rembourser et le suivi de vos versements dans votre espace étudiant.',
+        `Après examen de votre dossier, IDLA a accepté votre demande FLEX-PAY pour le programme ${escapeEmailHtml(application.programTitle)}${application.academicYear ? ` (${escapeEmailHtml(application.academicYear)})` : ''}. Les montants et la période ci-dessous sont les modalités validées.`,
+        `Important : le reste des frais de scolarité (${formatMoney(tuitionCoverage.uncoveredAmount)}) n’est pas couvert par FLEX-PAY et reste à régler auprès d’IDLA. Ce montant est distinct du remboursement FLEX-PAY. Si vous n’avez pas reçu les instructions ou le canal officiel de règlement, contactez IDLA avant d’effectuer un paiement.`,
+        `Prochaines étapes : connectez-vous à votre espace étudiant avec l’adresse e-mail de votre demande, puis ouvrez la rubrique FLEX-PAY pour consulter votre dossier. Réglez les frais de scolarité non couverts selon les instructions officielles d’IDLA.`,
+        `Pour rembourser le financement FLEX-PAY, effectuez vos versements pendant la période indiquée et déclarez chaque paiement dans votre espace étudiant en précisant le montant, la date et, si disponible, la référence. Chaque déclaration reste en attente jusqu’à vérification par IDLA; seuls les versements confirmés sont déduits du solde.`,
+        ...(application.adminNotes ? [`Précision de l’équipe IDLA : ${escapeEmailHtml(application.adminNotes)}`] : []),
       ]
     : [
         'Après examen de votre dossier, IDLA ne peut pas donner une suite favorable à votre demande FLEX-PAY à ce stade.',
@@ -207,21 +248,22 @@ export async function sendFlexPayDecisionEmail(
     greeting: `Bonjour ${safeName},`,
     paragraphs,
     ...(isApproved ? {
-      calloutTitle: 'Modalités validées',
+      calloutTitle: 'Modalités FLEX-PAY validées',
       calloutItems: [
-        { label: 'Frais de scolarité', value: `${(application.programTuitionAmount || 0).toLocaleString('fr-FR')} FCFA` },
-        { label: 'Montant souhaité', value: `${(application.requestedAmount || 0).toLocaleString('fr-FR')} FCFA` },
-        { label: 'Montant financé', value: `${(application.fundedAmount || 0).toLocaleString('fr-FR')} FCFA` },
-        { label: 'Montant à rembourser', value: `${(application.repaymentAmount || 0).toLocaleString('fr-FR')} FCFA` },
-        { label: 'Période', value: `${application.repaymentStartDate || 'À définir'} — ${application.repaymentEndDate || 'À définir'}` },
+        { label: 'Programme', value: escapeEmailHtml(application.programTitle) },
+        ...(application.academicYear ? [{ label: 'Année académique', value: escapeEmailHtml(application.academicYear) }] : []),
+        { label: 'Frais de scolarité confirmés', value: formatMoney(application.programTuitionAmount) },
+        { label: 'Montant demandé', value: formatMoney(application.requestedAmount) },
+        { label: 'Montant financé par FLEX-PAY', value: formatMoney(application.fundedAmount) },
+        { label: 'Couverture des frais', value: `${tuitionCoverage.coveragePercent}%` },
+        { label: 'Frais de scolarité restant à payer', value: formatMoney(tuitionCoverage.uncoveredAmount) },
+        { label: 'Total à rembourser à FLEX-PAY', value: formatMoney(application.repaymentAmount) },
+        { label: 'Période de remboursement', value: `${formatDate(application.repaymentStartDate)} — ${formatDate(application.repaymentEndDate)}` },
       ],
+      ctaButton: { text: 'Accéder à mon espace étudiant', url: BASE_URL },
     } : {}),
   });
-  await sendEmail(
-    application.email,
-    isApproved ? 'IDLA FLEX-PAY — Demande validée' : 'IDLA FLEX-PAY — Réponse à votre demande',
-    html,
-  );
+  return { subject, html };
 }
 
 export async function sendFlexPayPaymentReminderEmail(

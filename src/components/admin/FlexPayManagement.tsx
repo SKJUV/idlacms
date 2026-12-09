@@ -21,10 +21,12 @@ import {
   getFlexPayTuitionCoverage,
   sendFlexPayDecisionEmail,
   sendFlexPayPaymentReminderEmail,
+  parseProgramTuitionAmount,
   type FlexPayAdminResponse,
   type FlexPayApplication,
   type FlexPayPayment,
 } from '../../lib/flexpay';
+import type { Program } from '../../types';
 
 type AdminView = 'pending' | 'approved' | 'rejected' | 'payments';
 
@@ -35,13 +37,24 @@ const dateLabel = (date?: string) => date
 
 const emptyData: FlexPayAdminResponse = { applications: [], payments: [], notifications: [] };
 
-export default function FlexPayManagement() {
+interface FlexPayManagementProps {
+  programs: Program[];
+}
+
+function getCatalogPrice(application: FlexPayApplication, programs: Program[]) {
+  const program = programs.find((item) => item.id === application.programId)
+    || programs.find((item) => item.title.trim().toLowerCase() === application.programTitle.trim().toLowerCase());
+  return application.programPriceText?.trim() || program?.price || '';
+}
+
+export default function FlexPayManagement({ programs }: FlexPayManagementProps) {
   const [data, setData] = useState<FlexPayAdminResponse>(emptyData);
   const [view, setView] = useState<AdminView>('pending');
   const [selected, setSelected] = useState<FlexPayApplication | null>(null);
   const [programTuitionAmount, setProgramTuitionAmount] = useState('');
   const [fundedAmount, setFundedAmount] = useState('');
   const [repaymentAmount, setRepaymentAmount] = useState('');
+  const [repaymentAmountManuallyEdited, setRepaymentAmountManuallyEdited] = useState(false);
   const [repaymentStartDate, setRepaymentStartDate] = useState('');
   const [repaymentEndDate, setRepaymentEndDate] = useState('');
   const [adminNotes, setAdminNotes] = useState('');
@@ -84,17 +97,52 @@ export default function FlexPayManagement() {
   const selectedNotifications = selected ? data.notifications.filter((notification) => notification.applicationId === selected.id) : [];
   const selectedBalance = selected ? getFlexPayBalance(selected.repaymentAmount, selectedPayments) : null;
   const selectedCoverage = selected ? getFlexPayTuitionCoverage(selected.programTuitionAmount, selected.fundedAmount) : null;
+  const proposedCoverage = getFlexPayTuitionCoverage(Number(programTuitionAmount), Number(fundedAmount));
+  const selectedProgramPrice = selected ? getCatalogPrice(selected, programs) : '';
+  const canSaveTerms = Number.isSafeInteger(Number(programTuitionAmount))
+    && Number(programTuitionAmount) > 0
+    && Number.isSafeInteger(Number(fundedAmount))
+    && Number(fundedAmount) > 0
+    && Number(fundedAmount) <= Number(programTuitionAmount)
+    && Number.isSafeInteger(Number(repaymentAmount))
+    && Number(repaymentAmount) > 0
+    && Boolean(repaymentStartDate)
+    && Boolean(repaymentEndDate)
+    && repaymentEndDate >= repaymentStartDate;
   const approvedTermFields = [
     { label: 'Frais de scolarité (FCFA)', value: programTuitionAmount, setValue: setProgramTuitionAmount },
-    { label: 'Montant financé (FCFA)', value: fundedAmount, setValue: setFundedAmount },
-    { label: 'Total à rembourser (FCFA)', value: repaymentAmount, setValue: setRepaymentAmount },
+    { label: 'Montant financé (FCFA)', value: fundedAmount, setValue: updateFundedAmount },
+    {
+      label: 'Total à rembourser (FCFA)',
+      value: repaymentAmount,
+      setValue: (value: string) => {
+        setRepaymentAmount(value);
+        setRepaymentAmountManuallyEdited(true);
+      },
+    },
   ];
+
+  function updateFundedAmount(value: string) {
+    setFundedAmount(value);
+    if (!repaymentAmountManuallyEdited) setRepaymentAmount(value);
+  }
 
   const openApplication = (application: FlexPayApplication) => {
     setSelected(application);
-    setProgramTuitionAmount(application.programTuitionAmount ? String(application.programTuitionAmount) : '');
+    const catalogPrice = getCatalogPrice(application, programs);
+    // Prefill only a clearly labeled FCFA tuition amount; admins still verify the catalog value before approval.
+    const catalogTuition = parseProgramTuitionAmount(catalogPrice);
+    const knownTuition = application.programTuitionAmount ?? catalogTuition;
+    setProgramTuitionAmount(knownTuition != null ? String(knownTuition) : '');
     setFundedAmount(application.fundedAmount ? String(application.fundedAmount) : '');
-    setRepaymentAmount(application.repaymentAmount ? String(application.repaymentAmount) : '');
+    const knownRepayment = application.repaymentAmount ?? application.fundedAmount;
+    setRepaymentAmount(knownRepayment != null ? String(knownRepayment) : '');
+    setRepaymentAmountManuallyEdited(
+      application.status === 'approved'
+      && application.repaymentAmount != null
+      && application.fundedAmount != null
+      && application.repaymentAmount !== application.fundedAmount,
+    );
     setRepaymentStartDate(application.repaymentStartDate || '');
     setRepaymentEndDate(application.repaymentEndDate || '');
     setAdminNotes(application.adminNotes || '');
@@ -326,36 +374,45 @@ export default function FlexPayManagement() {
                   {[
                     ['E-mail', selected.email], ['Téléphone', selected.phone], ['Pays', selected.country],
                     ['Niveau', selected.currentStudyLevel], ['Programme', selected.programTitle], ['Année', selected.academicYear || 'Non précisée'],
-                    ['Tarif indicatif du catalogue', selected.programPriceText || 'Non renseigné'],
+                    ['Tarif indicatif du catalogue', selectedProgramPrice || 'Non renseigné'],
                     ['Adresse', selected.address], ['Montant souhaité', selected.requestedAmount != null ? money(selected.requestedAmount) : 'Non précisé'],
                   ].map(([label, value]) => <div key={label} className="rounded-xl bg-bg-primary p-3"><dt className="text-[9px] font-bold uppercase tracking-wider text-text-secondary">{label}</dt><dd className="mt-1 break-words font-semibold text-text-primary">{value}</dd></div>)}
                 </dl>
                 {selected.status === 'pending' && (
                   <div className="mt-6 space-y-3 border-t border-border-primary pt-5">
                     <h3 className="text-sm font-extrabold text-text-primary">Décision et modalités proposées</h3>
-                    <p className="text-[10px] leading-5 text-text-secondary">Vérifiez les frais du programme puis saisissez le montant officiel applicable au dossier, en FCFA. Le tarif affiché depuis le catalogue est indicatif.</p>
+                    <p className="text-[10px] leading-5 text-text-secondary">Les frais sont préremplis depuis le tarif du catalogue lorsqu’il est non ambigu. Vérifiez le montant officiel applicable au dossier avant validation. Les dates doivent être renseignées si elles ne sont pas déjà définies.</p>
                     <div className="grid grid-cols-2 gap-3">
                       <label className="space-y-1 text-[10px] font-bold text-text-secondary">Frais de scolarité du programme (FCFA)
                         <input type="number" min="1" step="1" value={programTuitionAmount} onChange={(event) => setProgramTuitionAmount(event.target.value)} className="w-full rounded-lg border border-border-primary bg-bg-primary px-3 py-2 text-xs text-text-primary outline-none focus:border-cyan-500" />
                       </label>
                       <label className="space-y-1 text-[10px] font-bold text-text-secondary">Montant financé (FCFA)
-                        <input type="number" min="1" value={fundedAmount} onChange={(event) => setFundedAmount(event.target.value)} className="w-full rounded-lg border border-border-primary bg-bg-primary px-3 py-2 text-xs text-text-primary outline-none focus:border-cyan-500" />
+                        <input type="number" min="1" max={programTuitionAmount || undefined} value={fundedAmount} onChange={(event) => updateFundedAmount(event.target.value)} className="w-full rounded-lg border border-border-primary bg-bg-primary px-3 py-2 text-xs text-text-primary outline-none focus:border-cyan-500" />
                       </label>
+                      <div className="col-span-2 flex items-center justify-between gap-3 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5 text-xs">
+                        <span className="font-bold text-text-secondary">Frais de scolarité restant à payer</span>
+                        <strong className="text-right text-text-primary">
+                          {Number(programTuitionAmount) > 0 && Number(fundedAmount) > 0
+                            ? money(proposedCoverage.uncoveredAmount)
+                            : 'À calculer'}
+                        </strong>
+                      </div>
                       <label className="space-y-1 text-[10px] font-bold text-text-secondary">Total à rembourser (FCFA)
-                        <input type="number" min="1" value={repaymentAmount} onChange={(event) => setRepaymentAmount(event.target.value)} className="w-full rounded-lg border border-border-primary bg-bg-primary px-3 py-2 text-xs text-text-primary outline-none focus:border-cyan-500" />
+                        <input type="number" min="1" value={repaymentAmount} onChange={(event) => { setRepaymentAmount(event.target.value); setRepaymentAmountManuallyEdited(true); }} className="w-full rounded-lg border border-border-primary bg-bg-primary px-3 py-2 text-xs text-text-primary outline-none focus:border-cyan-500" />
+                        <span className="block font-medium">Par défaut égal au montant financé; modifiez-le uniquement si les modalités le prévoient.</span>
                       </label>
                       <label className="space-y-1 text-[10px] font-bold text-text-secondary">Début de période
-                        <input type="date" value={repaymentStartDate} onChange={(event) => setRepaymentStartDate(event.target.value)} className="w-full rounded-lg border border-border-primary bg-bg-primary px-3 py-2 text-xs text-text-primary outline-none focus:border-cyan-500" />
+                        <input type="date" required value={repaymentStartDate} onChange={(event) => setRepaymentStartDate(event.target.value)} className="w-full rounded-lg border border-border-primary bg-bg-primary px-3 py-2 text-xs text-text-primary outline-none focus:border-cyan-500" />
                       </label>
                       <label className="space-y-1 text-[10px] font-bold text-text-secondary">Fin de période
-                        <input type="date" value={repaymentEndDate} onChange={(event) => setRepaymentEndDate(event.target.value)} className="w-full rounded-lg border border-border-primary bg-bg-primary px-3 py-2 text-xs text-text-primary outline-none focus:border-cyan-500" />
+                        <input type="date" required value={repaymentEndDate} onChange={(event) => setRepaymentEndDate(event.target.value)} className="w-full rounded-lg border border-border-primary bg-bg-primary px-3 py-2 text-xs text-text-primary outline-none focus:border-cyan-500" />
                       </label>
                     </div>
                     <label className="block space-y-1 text-[10px] font-bold text-text-secondary">Note au candidat (facultative)
                       <textarea rows={3} value={adminNotes} onChange={(event) => setAdminNotes(event.target.value)} className="w-full resize-y rounded-lg border border-border-primary bg-bg-primary px-3 py-2 text-xs text-text-primary outline-none focus:border-cyan-500" />
                     </label>
                     <div className="grid grid-cols-2 gap-2 pt-1">
-                      <button disabled={busy || !Number(programTuitionAmount) || Number(fundedAmount) > Number(programTuitionAmount)} onClick={() => void decideApplication('approved')} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-extrabold text-white disabled:opacity-50"><BadgeCheck className="h-4 w-4" /> Valider</button>
+                      <button disabled={busy || !canSaveTerms} onClick={() => void decideApplication('approved')} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-extrabold text-white disabled:opacity-50"><BadgeCheck className="h-4 w-4" /> Valider</button>
                       <button disabled={busy} onClick={() => void decideApplication('rejected')} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3 py-2.5 text-xs font-extrabold text-white disabled:opacity-50"><XCircle className="h-4 w-4" /> Rejeter</button>
                     </div>
                     <p className="text-[10px] leading-5 text-text-secondary">La validation exige de renseigner les montants et la période. La décision sera enregistrée et notifiée par e-mail.</p>
@@ -396,16 +453,16 @@ export default function FlexPayManagement() {
                             </label>
                           ))}
                           <label className="space-y-1 text-[10px] font-bold text-text-secondary">Début de période
-                            <input type="date" value={repaymentStartDate} onChange={(event) => setRepaymentStartDate(event.target.value)} className="w-full rounded-lg border border-border-primary bg-bg-primary px-3 py-2 text-xs text-text-primary outline-none focus:border-cyan-500" />
+                            <input type="date" required value={repaymentStartDate} onChange={(event) => setRepaymentStartDate(event.target.value)} className="w-full rounded-lg border border-border-primary bg-bg-primary px-3 py-2 text-xs text-text-primary outline-none focus:border-cyan-500" />
                           </label>
                           <label className="space-y-1 text-[10px] font-bold text-text-secondary">Fin de période
-                            <input type="date" value={repaymentEndDate} onChange={(event) => setRepaymentEndDate(event.target.value)} className="w-full rounded-lg border border-border-primary bg-bg-primary px-3 py-2 text-xs text-text-primary outline-none focus:border-cyan-500" />
+                            <input type="date" required value={repaymentEndDate} onChange={(event) => setRepaymentEndDate(event.target.value)} className="w-full rounded-lg border border-border-primary bg-bg-primary px-3 py-2 text-xs text-text-primary outline-none focus:border-cyan-500" />
                           </label>
                         </div>
                         <label className="block space-y-1 text-[10px] font-bold text-text-secondary">Note au candidat
                           <textarea rows={2} value={adminNotes} onChange={(event) => setAdminNotes(event.target.value)} className="w-full resize-y rounded-lg border border-border-primary bg-bg-primary px-3 py-2 text-xs text-text-primary outline-none focus:border-cyan-500" />
                         </label>
-                        <button disabled={busy || !Number(programTuitionAmount) || Number(fundedAmount) > Number(programTuitionAmount)} onClick={() => void decideApplication('approved')} className="inline-flex items-center gap-2 rounded-lg bg-cyan-700 px-3 py-2 text-xs font-extrabold text-white disabled:opacity-50"><Check className="h-3.5 w-3.5" />Enregistrer et notifier</button>
+                        <button disabled={busy || !canSaveTerms} onClick={() => void decideApplication('approved')} className="inline-flex items-center gap-2 rounded-lg bg-cyan-700 px-3 py-2 text-xs font-extrabold text-white disabled:opacity-50"><Check className="h-3.5 w-3.5" />Enregistrer et notifier</button>
                       </div>
                     </details>
 

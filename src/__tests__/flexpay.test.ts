@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { getFlexPayBalance, getFlexPayTuitionCoverage, type FlexPayPayment } from '../lib/flexpay';
+import {
+  buildFlexPayDecisionEmail,
+  getFlexPayBalance,
+  getFlexPayTuitionCoverage,
+  parseProgramTuitionAmount,
+  type FlexPayPayment,
+} from '../lib/flexpay';
 
 describe('FLEX-PAY balance calculation', () => {
   it('counts only confirmed payments and prevents a negative remaining balance', () => {
@@ -20,6 +26,49 @@ describe('FLEX-PAY balance calculation', () => {
         coverageAmount: 650000,
         uncoveredAmount: 350000,
         coveragePercent: 65,
+      });
+    });
+
+    it('includes the remaining tuition and clear next steps in the approval email', () => {
+      const { subject, html } = buildFlexPayDecisionEmail({
+          id: 'app',
+          name: 'Student',
+          email: 'student@example.com',
+          phone: '+237600000000',
+          address: 'Yaoundé',
+          country: 'Cameroon',
+          programTitle: 'Computer Science',
+          currentStudyLevel: 'Year 1',
+          academicYear: '2026-2027',
+          requestedAmount: 400000,
+          programTuitionAmount: 500000,
+          fundedAmount: 350000,
+          repaymentAmount: 350000,
+          repaymentStartDate: '2026-10-01',
+          repaymentEndDate: '2027-06-30',
+          status: 'approved',
+          createdAt: '2026-09-01',
+          updatedAt: '2026-09-02',
+      }, 'approved');
+
+      expect(subject).toContain('validée');
+      expect(html).toContain('Frais de scolarité restant à payer');
+      expect(html).toMatch(/150[\s\u00a0\u202f]000 FCFA/);
+      expect(html).toContain('déclarez chaque paiement dans votre espace étudiant');
+      expect(html).toContain('Accéder à mon espace étudiant');
+      expect(html).toContain('2026-2027');
+    });
+
+    describe('program tuition price parsing', () => {
+      it('prefers the full-program total and otherwise uses an annual FCFA fee', () => {
+        expect(parseProgramTuitionAmount('416 665 FCFA / semestre | 833 330 FCFA / an | Total : 2 500 000 FCFA')).toBe(2500000);
+        expect(parseProgramTuitionAmount('750 000 FCFA / semestre | 1 500 000 FCFA / an')).toBe(1500000);
+      });
+
+      it('leaves ambiguous prices for an administrator to verify', () => {
+        expect(parseProgramTuitionAmount('500 000 FCFA / semestre | 900 000 FCFA / module')).toBeUndefined();
+        expect(parseProgramTuitionAmount('38 612 USD — 450 000 FCFA/an')).toBeUndefined();
+        expect(parseProgramTuitionAmount(undefined)).toBeUndefined();
       });
     });
 

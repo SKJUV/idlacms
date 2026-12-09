@@ -680,7 +680,7 @@ export default function AdminPortal({
         <ScholarshipReferrals />
       )}
 
-      {view === 'admin-flexpay' && <FlexPayManagement />}
+      {view === 'admin-flexpay' && <FlexPayManagement programs={programs} />}
 
       {view === 'admin-donations' && (
         <Donations
