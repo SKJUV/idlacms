@@ -85,6 +85,8 @@ VITE_APPWRITE_COLLECTION_TESTIMONIALS=testimonials
 VITE_APPWRITE_COLLECTION_CMS_USERS=cms_users
 VITE_APPWRITE_COLLECTION_CANDIDATE_DOCUMENTS=candidate_documents
 VITE_APPWRITE_COLLECTION_MESSAGES=messages
+VITE_APPWRITE_COLLECTION_FLEXPAY_APPLICATIONS=flexpay_applications
+VITE_APPWRITE_COLLECTION_FLEXPAY_PAYMENTS=flexpay_payments
 VITE_APPWRITE_BUCKET_DOCUMENTS=documents
 ```
 
@@ -95,6 +97,18 @@ npm run appwrite:setup
 ```
 
 Ce script demande aussi `APPWRITE_API_KEY` dans l'environnement et crée les collections, attributs, index, bucket et données initiales nécessaires.
+
+### IDLA FLEX-PAY
+
+FLEX-PAY requests, repayment declarations, and in-app reminders are stored in the private Appwrite collections `flexpay_applications`, `flexpay_payments`, and `flexpay_notifications`. The server-side `/api/flexpay` endpoint validates student sessions and administrator permissions; the browser never receives the Appwrite API key.
+
+Set `APPWRITE_API_KEY` on the server (and locally in `.env`) and provision the collections with:
+
+```bash
+npm run flexpay:setup
+```
+
+The public registration form requires the `VITE_APPWRITE_ENDPOINT`, `VITE_APPWRITE_PROJECT_ID`, and `VITE_APPWRITE_DATABASE_ID` settings, plus the server-side `APPWRITE_API_KEY` and `RESEND_API_KEY` for confirmation and decision emails. Requests remain pending until an administrator reviews them. When approving a request, administrators record the verified program tuition, funded amount, repayment total, and repayment dates. The student and admin views distinguish tuition left to pay from the FLEX-PAY repayment balance. Student-submitted repayments stay pending until an administrator confirms them. Admins can send payment reminders that are stored in the student's FLEX-PAY dashboard and emailed using the existing Resend endpoint; if email delivery fails, the in-app reminder remains visible and the admin receives an error.
 
 ## Comptes d'accès
 

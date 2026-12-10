@@ -34,3 +34,4 @@ backups/
 scripts/*
 !scripts/create-mscfe-program-and-form.mjs
 !scripts/restore-concours-campaign.mjs
+!scripts/setup-flexpay.mjs

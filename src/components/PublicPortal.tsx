@@ -31,13 +31,14 @@ import { generateFormPdfBase64 } from '../lib/pdfFormGenerator';
 import ProgramFilterBar, { FilterState, INITIAL_FILTER_STATE, applyProgramFilters } from './ProgramFilterBar';
 import { useLanguage } from '../context/LanguageContext';
 import { downloadMScFEPolicyPdf } from '../lib/scholarshipPolicyPdf';
-import { Gift, Share2, Users, Star, Shield, Sparkles, ExternalLink, Calendar, MapPin } from 'lucide-react';
+import { Gift, Share2, Users, Star, Shield, Sparkles, ExternalLink, Calendar, MapPin, WalletCards, HandCoins, CalendarDays, ShieldCheck } from 'lucide-react';
 import { 
   MScFETopBarBanner,
   MScFEFloatingAdWidget, 
   MScFEAdModal 
 } from './MScFEAdBanner';
 import OfficialDocLinks from './OfficialDocLinks';
+import PublicFooter from './PublicFooter';
 import { AmbassadorFloatingAdWidget } from './AmbassadorAdBanner';
 import { CCNAFloatingAdWidget } from './CCNAAdBanner';
 import { getCapturedReferralCode, registerReferralCodeUsage } from '../lib/referral';
@@ -1216,6 +1217,55 @@ export default function PublicPortal({ activeTab, setActiveTab, onApplyNow, prog
           </div>
         </section>
 
+        {/* FLEX-PAY INTRODUCTION */}
+        <section className="relative overflow-hidden border-b border-border-primary bg-gradient-to-br from-cyan-50 via-white to-blue-50 px-6 py-16 text-slate-900 dark:from-slate-950 dark:via-slate-950 dark:to-cyan-950 dark:text-white md:px-12">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_78%_10%,rgba(6,182,212,0.22),transparent_35%),radial-gradient(ellipse_at_10%_90%,rgba(37,99,235,0.16),transparent_38%)]" />
+          <div className="relative mx-auto grid max-w-[1440px] items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+            <div className="max-w-3xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-cyan-200 bg-cyan-100/80 px-3.5 py-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-cyan-800 dark:border-cyan-300/20 dark:bg-cyan-300/10 dark:text-cyan-200">
+              <WalletCards className="h-4 w-4" /> {t('flexpay_home_tag')}
+              </span>
+              <h2 className="mt-5 text-3xl font-black leading-tight tracking-tight md:text-5xl">
+              {t('flexpay_home_title')}
+              </h2>
+              <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600 dark:text-slate-300 md:text-base">
+              {t('flexpay_home_description')}
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <button
+                  onClick={() => setActiveTab('flexpay-register')}
+                  className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-5 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-cyan-950/20 transition hover:-translate-y-0.5 hover:bg-cyan-300"
+                >
+                  {t('flexpay_home_apply')} <ArrowRight className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => setActiveTab('flexpay')}
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
+                >
+                  {t('flexpay_home_learn')}
+                </button>
+              </div>
+              <p className="mt-4 max-w-2xl text-[11px] leading-5 text-slate-600 dark:text-slate-400">
+                {t('flexpay_home_notice')}
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                { icon: GraduationCapIcon, title: t('flexpay_home_continuity'), text: t('flexpay_home_continuity_text') },
+                { icon: HandCoins, title: t('flexpay_home_funding'), text: t('flexpay_home_funding_text') },
+                { icon: CalendarDays, title: t('flexpay_home_payment'), text: t('flexpay_home_payment_text') },
+                { icon: ShieldCheck, title: t('flexpay_home_tracking'), text: t('flexpay_home_tracking_text') },
+              ].map(({ icon: Icon, title, text }) => (
+                <div key={title} className="rounded-2xl border border-slate-200 bg-white/85 p-4 backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.06]">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-100 text-cyan-700 dark:bg-cyan-300/10 dark:text-cyan-200"><Icon className="h-4 w-4" /></div>
+                  <h3 className="mt-3 text-sm font-extrabold">{title}</h3>
+                  <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-400">{text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* GRAND FORMAT AD BANNER — BOURSE MSCFE 2027 */}
         <section className="campaign-panel py-14 px-6 md:px-12 border-y relative overflow-hidden">
           <div className="absolute top-0 right-1/4 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -1716,42 +1766,7 @@ export default function PublicPortal({ activeTab, setActiveTab, onApplyNow, prog
           </div>
         </section>
 
-        {/* Footer */}
-        <footer className="bg-[#0284c7] text-white py-12 px-6 md:px-12">
-          <div className="max-w-[1440px] mx-auto grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-4">
-              <div className="text-xl font-bold text-white">IDLA</div>
-              <p className="text-xs text-sky-100 leading-relaxed">
-                L'International Distance Learning Academy est dédiée à l'enseignement d'excellence et à distance pour les futurs leaders.
-              </p>
-            </div>
-            <div>
-              <h4 className="font-bold text-sm text-white uppercase tracking-wider mb-4">Filières</h4>
-              <ul className="space-y-2 text-sm text-sky-100">
-                <li><a href="#" className="hover:text-white transition-colors">Ingénierie & Tech</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Business & Management</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Santé & Administration</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-bold text-sm text-white uppercase tracking-wider mb-4">Admissions</h4>
-              <ul className="space-y-2 text-sm text-sky-100">
-                <li><a href="#" className="hover:text-white transition-colors">Dossier de candidature</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Dates clés</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Financement & Bourses</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-bold text-sm text-white uppercase tracking-wider mb-4">Contact</h4>
-              <p className="text-sm text-sky-100">Yaoundé, Cameroun</p>
-              <p className="text-sm text-sky-100 mt-1">contact@idla.edu</p>
-            </div>
-          </div>
-          <div className="max-w-[1440px] mx-auto border-t border-sky-400/30 mt-8 pt-4 flex flex-col sm:flex-row justify-between text-xs text-sky-200 gap-2">
-            <p>© {new Date().getFullYear()} IDLA — International Distance Learning Academy. Tous droits réservés.</p>
-            <p>Conçu avec Excellence en Afrique  </p>
-          </div>
-        </footer>
+        <PublicFooter setActiveTab={setActiveTab} />
 
         {/* MODALE — Formulaire public de don */}
         {showDonationModal && (

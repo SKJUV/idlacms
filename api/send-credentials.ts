@@ -83,7 +83,7 @@ function escapeHtml(unsafe: string): string {
 
 export default async function handler(req: any, res: any) {
   // CORS Headers
-  const allowedOrigins = ['https://idlaacademy.online', 'http://localhost:3000'];
+  const allowedOrigins = ['https://idlaacademy.online', 'http://localhost:3000','http://127.0.0.1:3000'];
   const origin = req.headers.origin;
   if (allowedOrigins.includes(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);

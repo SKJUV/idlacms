@@ -4,6 +4,7 @@ export const en: Record<TranslationKeys, string> = {
   // Navigation & Header
   nav_home: "Home",
   nav_scholarships: "Scholarships",
+  nav_flexpay: "FLEX-PAY",
   nav_programs: "Degree Programs",
   nav_news: "News & Admissions",
   nav_testimonials: "Alumni & Success Stories",
@@ -14,6 +15,20 @@ export const en: Record<TranslationKeys, string> = {
   nav_apply: "Apply for Admission",
   nav_login: "Sign In",
   nav_logout: "Sign Out",
+  flexpay_home_tag: "IDLA FLEX-PAY",
+  flexpay_home_title: "Your study plans deserve a solution that fits.",
+  flexpay_home_description: "Get administrative and financial guidance and explore progressive payment options suited to your situation.",
+  flexpay_home_apply: "Apply",
+  flexpay_home_learn: "Learn more",
+  flexpay_home_notice: "Services are subject to eligibility criteria and IDLA approval. Admission or financial assistance is not automatic.",
+  flexpay_home_continuity: "Continue your studies",
+  flexpay_home_continuity_text: "Prepare an academic pathway suited to you.",
+  flexpay_home_funding: "Funding search",
+  flexpay_home_funding_text: "Explore available aid and funding opportunities.",
+  flexpay_home_payment: "Installment payments",
+  flexpay_home_payment_text: "Discuss a schedule after approval.",
+  flexpay_home_tracking: "Clear progress tracking",
+  flexpay_home_tracking_text: "Review your application and payments.",
 
   // Common UI
   common_required: "Required",

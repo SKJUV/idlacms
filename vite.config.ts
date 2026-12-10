@@ -87,6 +87,11 @@ export default defineConfig(({ mode }) => {
                   const { default: handler } = await server.ssrLoadModule('/api/create-cms-user.ts');
                   return await handler(req, mockRes(res));
                 }
+                if (urlPath === '/api/flexpay') {
+                  req.body = await parseJsonBody(req);
+                  const { default: handler } = await server.ssrLoadModule('/api/flexpay.ts');
+                  return await handler(req, mockRes(res));
+                }
               } catch (err: any) {
                 console.error(`[Local API Error] ${urlPath}:`, err);
                 res.statusCode = 500;

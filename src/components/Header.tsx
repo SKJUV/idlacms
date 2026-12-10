@@ -28,7 +28,7 @@ export default function Header({
   setTheme,
 }: HeaderProps) {
   const { t } = useLanguage();
-  const isPublicTab = ['home', 'bourse', 'programmes', 'actualites', 'temoignages', 'candidature', 'success'].includes(activeTab);
+  const isPublicTab = ['home', 'bourse', 'flexpay', 'programmes', 'actualites', 'temoignages', 'candidature', 'success'].includes(activeTab);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   if (!isPublicTab) return null;
@@ -36,6 +36,7 @@ export default function Header({
   const navItems = [
     { key: 'home', label: t('nav_home') },
     { key: 'bourse', label: t('nav_scholarships') || 'Bourses', badge: '100%' },
+    { key: 'flexpay', label: t('nav_flexpay') },
     { key: 'programmes', label: t('nav_programs') },
     { key: 'actualites', label: t('nav_news') },
     { key: 'temoignages', label: t('nav_testimonials') },
